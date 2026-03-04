@@ -1,15 +1,29 @@
 import { Request, Response } from "express";
 import Cart from "../models/cart.model";
 import Product from "../models/product.model";
+import { IUser } from "../models/user";
+
+// Type guard — IUser has an 'email' field; AdminPayload does not
+function isIUser(user: any): user is IUser {
+    return user && "email" in user;
+}
 
 export const getCart = async (req: Request, res: Response) => {
-    const userId = req.user?._id;
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userId = req.user._id;
     const cart = await Cart.findOne({ user: userId }).populate("items.product");
     res.json(cart || { user: userId, items: [] });
 };
 
 export const addToCart = async (req: Request, res: Response) => {
-    const userId = req.user?._id;
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userId = req.user._id;
     const { productId, quantity } = req.body;
 
     let cart = await Cart.findOne({ user: userId });
@@ -35,7 +49,11 @@ export const addToCart = async (req: Request, res: Response) => {
 };
 
 export const updateCartItem = async (req: Request, res: Response) => {
-    const userId = req.user?._id;
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userId = req.user._id;
     const { productId, quantity } = req.body;
 
     const cart = await Cart.findOne({ user: userId });
@@ -52,7 +70,11 @@ export const updateCartItem = async (req: Request, res: Response) => {
 };
 
 export const removeCartItem = async (req: Request, res: Response) => {
-    const userId = req.user?._id;
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userId = req.user._id;
     const { productId } = req.params;
 
     const cart = await Cart.findOne({ user: userId });
@@ -65,7 +87,11 @@ export const removeCartItem = async (req: Request, res: Response) => {
 };
 
 export const clearCart = async (req: Request, res: Response) => {
-    const userId = req.user?._id;
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const userId = req.user._id;
     await Cart.findOneAndDelete({ user: userId });
     res.json({ message: "Cart cleared" });
 };

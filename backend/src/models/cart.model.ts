@@ -8,10 +8,10 @@ export interface ICart extends Document {
     items:ICartItem [];
 }
 const cartSchema: Schema = new Schema<ICart>({
-    user: {type:mongoose.Schema.Types.ObjectId, ref:'user', required:true,unique:true},
+    user: {type:mongoose.Schema.Types.ObjectId, ref:'User', required:true,unique:true},
     items: [
         {
-            product:{type:mongoose.Schema.Types.ObjectId, ref:'product', required:true},
+            product:{type:mongoose.Schema.Types.ObjectId, ref:'Product', required:true},
             quantity:{type:Number,required:true,default:1},
         }
     ]

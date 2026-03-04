@@ -6,6 +6,7 @@ interface AdminPayload {
     isAdmin: boolean;
 }
 
+
 declare global {
     namespace Express {
         interface Request {

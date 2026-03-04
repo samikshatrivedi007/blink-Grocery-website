@@ -2,11 +2,20 @@ import { Request, Response } from 'express';
 import Order from '../models/order.model';
 import Product from '../models/product.model';
 import Cart from '../models/cart.model';
+import { IUser } from '../models/user';
+
+// Type guard
+function isIUser(user: any): user is IUser {
+    return user && 'email' in user;
+}
 
 export const trackOrderStatus = async (req: Request, res: Response) => {
     try {
         const orderId = req.params.id;
-        const userId = req.user?.id;
+        if (!req.user || !isIUser(req.user)) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
+        const userId = req.user._id;
 
         const order = await Order.findOne({ _id: orderId, userId });
         if (!order) {
@@ -51,10 +60,14 @@ export const updateOrderStatus = async (req: Request, res: Response) => {
 };
 
 export const placeOrder = async (req: Request, res: Response) => {
-    const userId = req.user?.id;
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: 'Unauthorized' });
+    }
+    const userId = req.user._id;
     const { address } = req.body;
 
-    const cart = await Cart.findOne({ userId }).populate('items.productId');
+    // Use 'user' field (matches cart schema)
+    const cart = await Cart.findOne({ user: userId }).populate('items.product');
     if (!cart || cart.items.length === 0) {
         return res.status(400).json({ message: 'Cart is empty' });
     }
@@ -64,7 +77,7 @@ export const placeOrder = async (req: Request, res: Response) => {
 
         return {
             product: product._id,
-            name: product.name,
+            name: product.name || product.title,
             price: product.price,
             quantity: item.quantity,
             image: product.image,
@@ -80,20 +93,26 @@ export const placeOrder = async (req: Request, res: Response) => {
         address,
     });
 
-    await Cart.findOneAndDelete({ userId });
+    await Cart.findOneAndDelete({ user: userId });
 
     res.status(201).json({ message: 'Order placed successfully', order: newOrder });
 };
 
 export const getAllOrders = async (req: Request, res: Response) => {
-    const userId = req.user?.id;
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: 'Unauthorized' });
+    }
+    const userId = req.user._id;
     const orders = await Order.find({ userId }).sort({ orderedAt: -1 });
     res.status(200).json(orders);
 };
 
 export const getOrderById = async (req: Request, res: Response) => {
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: 'Unauthorized' });
+    }
     const orderId = req.params.id;
-    const userId = req.user?.id;
+    const userId = req.user._id;
 
     const order = await Order.findOne({ _id: orderId, userId });
     if (!order) return res.status(404).json({ message: 'Order not found' });
@@ -102,8 +121,11 @@ export const getOrderById = async (req: Request, res: Response) => {
 };
 
 export const cancelOrder = async (req: Request, res: Response) => {
+    if (!req.user || !isIUser(req.user)) {
+        return res.status(401).json({ message: 'Unauthorized' });
+    }
     const orderId = req.params.id;
-    const userId = req.user?.id;
+    const userId = req.user._id;
 
     const order = await Order.findOne({ _id: orderId, userId });
     if (!order) return res.status(404).json({ message: 'Order not found' });

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import Admin from "../models/admin.model";
 import Product from "../models/product.model";
-import Order, {IOrder} from "../models/order.model";
+import Order, { IOrder } from "../models/order.model";
 import { generateAdminToken } from "../utils/generateToken";
 import bcrypt from "bcryptjs";
 
@@ -64,6 +64,12 @@ export const updateProduct = async (req: Request, res: Response) => {
 export const deleteProduct = async (req: Request, res: Response) => {
     await Product.findByIdAndDelete(req.params.id);
     res.json({ message: "Product deleted" });
+};
+
+//  Get all products (Admin)
+export const getAllProducts = async (_req: Request, res: Response) => {
+    const products = await Product.find().sort({ createdAt: -1 });
+    res.json(products);
 };
 
 //  Get all orders
