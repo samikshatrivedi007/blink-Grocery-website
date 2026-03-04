@@ -1,26 +1,34 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --blinkit-yellow: #f8c200;
+  --blinkit-yellow-dark: #e0a800;
+  --blinkit-green: #0c831f;
+  --blinkit-green-light: #e8f5e9;
+  --blinkit-light: #f8f8f8;
+  --blinkit-border: #e8e8e8;
+  --text-primary: #1a1a1a;
+  --text-secondary: #666666;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Poppins', sans-serif; background: var(--blinkit-light); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+@keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes slideInUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+.slide-in-right { animation: slideInRight 0.3s cubic-bezier(0.4,0,0.2,1); }
+.slide-in-up { animation: slideInUp 0.3s cubic-bezier(0.4,0,0.2,1); }
+.fade-in { animation: fadeIn 0.2s ease; }
+.skeleton { background: linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%); background-size: 1000px 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+.qty-stepper { display: flex; align-items: center; background: var(--blinkit-green); border-radius: 8px; overflow: hidden; }
+.qty-stepper button { width: 32px; height: 32px; color: white; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; background: transparent; transition: background 0.15s; }
+.qty-stepper button:hover { background: rgba(255,255,255,0.18); }
+.qty-stepper span { color: white; font-weight: 700; font-size: 0.95rem; min-width: 24px; text-align: center; }
+.add-btn { padding: 6px 20px; border: 2px solid var(--blinkit-green); color: var(--blinkit-green); font-weight: 600; font-size: 0.85rem; border-radius: 8px; cursor: pointer; background: white; transition: all 0.15s; font-family: 'Poppins', sans-serif; }
+.add-btn:hover { background: var(--blinkit-green); color: white; }
